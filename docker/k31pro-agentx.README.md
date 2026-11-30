@@ -5,11 +5,14 @@ Reproduces the measured run seq1111 (c64 1P5D, P90 250.0 tok/s/user / 10,162 tok
 | Component | Source |
 | --- | --- |
 | Base image | `lmsysorg/sglang:nightly-dev-20261122-e96e9675@sha256:2207e32ab09acb8ee120abd9a6ef0dba17c1570d19117f306b08b9e3faf42cc6` (arm64 manifest `sha256:e5f39e93375cda37592c093fff705dc689b55845578aab4a1664f02b79d97c97`) |
-| SGLang | `nvpohanh/sglang` branch `k31pro-agentx/seq1111-c64`, commit `b2e32e80232ddc177591fd04e301ccb27f2009cb` |
-| sgl-nvidia-mega | `nvpohanh/sgl-nvidia-mega` branch `k31pro-agentx/seq1111-c64`, commit `7afadd9cfe26418018699267cb8f640ff65510de` |
+| SGLang | `nvpohanh/sglang` branch `k31pro-agentx/seq1111-c64`, commit `cb2b5c5027a84b77726267e3a8ad06fcba3eedb7` |
+| sgl-nvidia-mega | `nvpohanh/sgl-nvidia-mega` branch `k31pro-agentx/seq1111-c64`, commit `c0e15d377f0c66ecd6c087562fe5e9e4fe5b9e45` |
 | ai-dynamo | base image's ai-dynamo 1.8.0.dev20261121 + `docker/k31pro-agentx-dynamo-latebind.patch` (ai-dynamo/dynamo `da2eed82` on `17d644fe`: `DYN_SGLANG_LATE_BIND_DECODE`) |
 
-Code identity: re-vendoring sgl-nvidia-mega `7afadd9cfe` into SGLang `b2e32e8023` with the campaign's vendor tool (`vendor_mk_v13mk.py --vendor-only`) rebuilds the measured overlay `dd9a573384` byte for byte (git tree `e64da47bb5caf56d87429647aaaadf548dd49576`). Outside `kimi_k31`, sgl-nvidia-mega `7afadd9` differs from the measured image's installed 4a94929 only in tests, docs, NOTICE and one `plugin.py` SPECS row (`DFlash2DominoDraftModel`) that the overlay registered itself.
+Code identity: SGLang `cb2b5c5027` is the de-vendored commit `b2e32e8023` plus a comment/notice-only license-attribution commit, and sgl-nvidia-mega `c0e15d377f` is `7afadd9cfe` plus a comment/NOTICE-only one (equal `ast.dump` of every changed `.py`, equal comment-stripped tokens of every changed `.cuh`). Re-vendoring `7afadd9cfe` into `b2e32e8023` with the campaign's vendor tool (`vendor_mk_v13mk.py --vendor-only`) rebuilds the measured overlay `dd9a573384` byte for byte (git tree `e64da47bb5caf56d87429647aaaadf548dd49576`). Outside `kimi_k31`, sgl-nvidia-mega differs from the measured image's installed 4a94929 only in tests, docs, NOTICE and one `plugin.py` SPECS row (`DFlash2DominoDraftModel`) that the overlay registered itself.
+
+Third-party notices: `docker/THIRD_PARTY_NOTICES.md` in this branch and `NOTICE` in sgl-nvidia-mega;
+each adapted file names its origin (vLLM, DeepGEMM, FlashInfer, ai-dynamo) in its header.
 
 ## Build
 
