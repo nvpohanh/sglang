@@ -184,6 +184,12 @@ class SchedulePlanner:
                 )
             raise ValueError(f"No ranker for schedule_policy: {p}")
 
+        validate_chunk_share_and_tiers(
+            policy=policy_enum.value,
+            share_min_tokens=prefill_chunk_share_min_tokens,
+            has_tiers=shortest_prefill_tiers is not None,
+            aging_factor=shortest_prefill_aging_factor,
+        )
         self.ranker = make_ranker(policy_enum)
         # A ranker that matches every waiting request falls back to FCFS without
         # a prefix cache. UniBoost matches only a head window and still works
@@ -191,12 +197,6 @@ class SchedulePlanner:
         if isinstance(self.ranker.match_plan, QueueMatch) and tree_cache.disable:
             policy_enum = SchedulePolicy.FCFS
             self.ranker = make_ranker(policy_enum)
-        validate_chunk_share_and_tiers(
-            policy=policy_enum.value,
-            share_min_tokens=prefill_chunk_share_min_tokens,
-            has_tiers=shortest_prefill_tiers is not None,
-            aging_factor=shortest_prefill_aging_factor,
-        )
         self._chunk_share_min_tokens = prefill_chunk_share_min_tokens
         self._lpm_with_priority = (
             policy_enum == SchedulePolicy.LPM and enable_priority_scheduling
@@ -558,6 +558,8 @@ class SchedulePlanner:
         ``allows(req, rem_chunk_tokens)`` join before expanding."""
         if self._forced_skip.skips():
             return 0, None
+        if not self.ranker.ranks_by_prefill_work and not self._chunk_share_min_tokens:
+            return budget, None
         candidates = list(waiting_queue)
         if not candidates:
             return budget, None

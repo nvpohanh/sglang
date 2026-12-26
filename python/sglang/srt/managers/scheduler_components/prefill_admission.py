@@ -847,10 +847,15 @@ class PrefillAdder:
             new_len, chunk_limit = fit
             if expanding and (
                 new_len <= min_new_len
-                or not self.mm_patches_fit(
-                    req, req.prefix_len, req.prefix_len + new_len
+                or (
+                    bool(self.can_run_list)
+                    and (
+                        not self.mm_patches_fit(
+                            req, req.prefix_len, req.prefix_len + new_len
+                        )
+                        or self._check_prefill_tile_budget(new_len) is not None
+                    )
                 )
-                or self._check_prefill_tile_budget(new_len) is not None
             ):
                 return None
         rest = len(req.full_untruncated_fill_ids) - req.prefix_len - new_len
